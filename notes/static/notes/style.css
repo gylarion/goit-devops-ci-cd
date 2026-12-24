@@ -1,7 +1,0 @@
-body { margin: 0; background: #f5f7fa; color: #17212b; font: 16px/1.5 system-ui, sans-serif; }
-main { max-width: 680px; margin: 3rem auto; padding: 2rem; background: white; border-radius: 12px; }
-input { box-sizing: border-box; width: 100%; padding: .7rem; border: 1px solid #b9c4cf; border-radius: 6px; }
-button { padding: .7rem 1rem; background: #146c8a; color: white; border: 0; border-radius: 6px; cursor: pointer; }
-li { padding: .6rem 0; border-bottom: 1px solid #e4e9ed; overflow-wrap: anywhere; }
-small { display: block; color: #637383; }
-@media (max-width: 740px) { main { margin: 1rem; padding: 1rem; } }
