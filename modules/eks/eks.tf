@@ -48,9 +48,9 @@ resource "aws_eks_node_group" "main" {
   subnet_ids      = var.private_subnet_ids
   instance_types  = [var.node_instance_type]
   scaling_config {
-    desired_size = 3
-    min_size     = 3
-    max_size     = 4
+    desired_size = 2
+    min_size     = 2
+    max_size     = 3
   }
   depends_on = [aws_iam_role_policy_attachment.node]
 }
