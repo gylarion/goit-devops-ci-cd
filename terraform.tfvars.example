@@ -2,3 +2,4 @@ admin_cidr = "YOUR-PUBLIC-IP/32"
 use_aurora = false
 db_deletion_protection = true
 db_skip_final_snapshot = false
+node_instance_type = "m7i-flex.large"
