@@ -30,6 +30,15 @@ variable "db_engine_version" {
   type        = string
   default     = "17.12"
 }
+variable "db_backup_retention_period" {
+  description = "Automated backup retention in days for the final RDS demo; Free plan uses one day."
+  type        = number
+  default     = 1
+  validation {
+    condition     = var.db_backup_retention_period >= 1 && var.db_backup_retention_period <= 35
+    error_message = "Backup retention must be 1 to 35 days; Free plan may limit the maximum."
+  }
+}
 variable "db_deletion_protection" {
   type    = bool
   default = true
@@ -68,6 +77,7 @@ module "rds" {
   engine                     = "postgres"
   instance_class             = var.use_aurora ? null : var.db_instance_class
   engine_version             = var.use_aurora ? null : var.db_engine_version
+  backup_retention_period    = var.db_backup_retention_period
   deletion_protection        = var.db_deletion_protection
   skip_final_snapshot        = var.db_skip_final_snapshot
 }

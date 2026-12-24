@@ -5,3 +5,4 @@ db_skip_final_snapshot = false
 node_instance_type = "m7i-flex.large"
 db_instance_class = "db.t4g.micro"
 db_engine_version = "17.12"
+db_backup_retention_period = 1
