@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-config
+data:
+  {{- range $key, $value := .Values.config }}
+  {{- if ne $key "POSTGRES_HOST" }}
+  {{ $key }}: {{ $value | quote }}
+  {{- end }}
+  {{- end }}
+  POSTGRES_HOST: {{ if .Values.postgres.enabled }}{{ printf "%s-postgres" .Release.Name | quote }}{{ else }}{{ required "Set config.POSTGRES_HOST for an external database" .Values.config.POSTGRES_HOST | quote }}{{ end }}

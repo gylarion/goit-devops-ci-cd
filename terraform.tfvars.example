@@ -1,2 +1,4 @@
 bucket_name = "YOUR-EXISTING-LESSON-5-BUCKET"
-admin_cidr = "YOUR-PUBLIC-IP/32"
+jenkins_chart_version = "5.15.23"
+argocd_chart_version = "10.20.13"
+gitops_repo_url = "https://github.com/YOUR-ACCOUNT/YOUR-GITOPS-REPO.git"

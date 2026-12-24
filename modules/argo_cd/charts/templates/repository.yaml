@@ -1,0 +1,12 @@
+{{- if .Values.repository.createPublicSecret }}
+apiVersion: v1
+kind: Secret
+metadata:
+  name: lesson-8-9-gitops-repository
+  namespace: {{ .Release.Namespace }}
+  labels:
+    argocd.argoproj.io/secret-type: repository
+stringData:
+  type: git
+  url: {{ required "GitOps URL required" .Values.repository.url | quote }}
+{{- end }}

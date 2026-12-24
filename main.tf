@@ -1,35 +1,54 @@
 variable "bucket_name" {
-  type        = string
-  description = "Existing lesson-5 Terraform state bucket."
+  type = string
 }
-variable "admin_cidr" {
+variable "jenkins_chart_version" {
+  type = string
+}
+variable "argocd_chart_version" {
+  type = string
+}
+variable "gitops_repo_url" {
   type        = string
-  description = "Your actual public IP /32 for kubectl access; no world-open API."
+  description = "HTTPS URL of the separate GitOps repo, main branch."
   validation {
-    condition     = can(cidrhost(var.admin_cidr, 0)) && endswith(var.admin_cidr, "/32")
-    error_message = "Provide your public IPv4 address with /32."
+    condition     = startswith(var.gitops_repo_url, "https://")
+    error_message = "An HTTPS repository URL is required."
   }
 }
 
-data "terraform_remote_state" "lesson5" {
+data "terraform_remote_state" "lesson7" {
   backend = "s3"
   config = {
     bucket  = var.bucket_name
-    key     = "lesson-5/terraform.tfstate"
     region  = "eu-north-1"
+    key     = "lesson-7/terraform.tfstate"
     encrypt = true
   }
 }
-
-module "eks" {
-  source             = "./modules/eks"
-  cluster_name       = "lesson-7-eks"
-  private_subnet_ids = data.terraform_remote_state.lesson5.outputs.private_subnet_ids
-  admin_cidr         = var.admin_cidr
+data "aws_eks_cluster" "current" {
+  name = data.terraform_remote_state.lesson7.outputs.cluster_name
 }
-
-module "ecr" {
-  source       = "./modules/ecr"
-  ecr_name     = "lesson-7-django"
-  scan_on_push = true
+data "aws_caller_identity" "current" {}
+locals {
+  ecr_url         = data.terraform_remote_state.lesson7.outputs.ecr_repository_url
+  repository_name = split("/", local.ecr_url)[1]
+  repository_arn  = "arn:aws:ecr:eu-north-1:${data.aws_caller_identity.current.account_id}:repository/${local.repository_name}"
+}
+module "eks" {
+  source       = "./modules/eks"
+  cluster_name = data.aws_eks_cluster.current.name
+  oidc_issuer  = data.aws_eks_cluster.current.identity[0].oidc[0].issuer
+  ecr_arn      = local.repository_arn
+}
+module "jenkins" {
+  source         = "./modules/jenkins"
+  chart_version  = var.jenkins_chart_version
+  agent_role_arn = module.eks.kaniko_role_arn
+  depends_on     = [module.eks]
+}
+module "argo_cd" {
+  source          = "./modules/argo_cd"
+  chart_version   = var.argocd_chart_version
+  gitops_repo_url = var.gitops_repo_url
+  depends_on      = [module.eks]
 }

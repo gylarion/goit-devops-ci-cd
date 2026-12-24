@@ -1,0 +1,21 @@
+controller:
+  serviceType: ClusterIP
+  numExecutors: 0
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: 1000m
+      memory: 1536Mi
+  JCasC:
+    defaultConfig: true
+agent:
+  enabled: true
+  namespace: jenkins
+rbac:
+  create: true
+persistence:
+  enabled: true
+  storageClass: lesson-8-9-gp3
+  size: 8Gi

@@ -1,15 +1,12 @@
 output "cluster_name" {
-  value = module.eks.cluster_name
-}
-output "cluster_endpoint" {
-  value = module.eks.cluster_endpoint
-}
-output "vpc_id" {
-  value = data.terraform_remote_state.lesson5.outputs.vpc_id
-}
-output "public_subnet_ids" {
-  value = data.terraform_remote_state.lesson5.outputs.public_subnet_ids
+  value = data.aws_eks_cluster.current.name
 }
 output "ecr_repository_url" {
-  value = module.ecr.repository_url
+  value = local.ecr_url
+}
+output "jenkins_access" {
+  value = module.jenkins.access
+}
+output "argocd_access" {
+  value = module.argo_cd.access
 }

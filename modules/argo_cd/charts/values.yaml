@@ -1,0 +1,8 @@
+repository:
+  url: ""
+  createPublicSecret: false
+application:
+  name: django
+  targetRevision: main
+  path: charts/django-app
+  namespace: lesson-8-9

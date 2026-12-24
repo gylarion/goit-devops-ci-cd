@@ -1,0 +1,4 @@
+image:
+  repository: example.invalid/django
+service:
+  type: ClusterIP
