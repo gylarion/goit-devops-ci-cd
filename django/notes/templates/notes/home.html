@@ -1,0 +1,29 @@
+{% load static %}
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Нотатки — Docker</title>
+  <link rel="stylesheet" href="{% static 'notes/style.css' %}">
+</head>
+<body>
+  <main>
+    <h1>Нотатки</h1>
+    <p>Збережені в PostgreSQL. Запити проходять через Nginx до Django.</p>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit">Зберегти</button>
+    </form>
+    <h2>Записи</h2>
+    <ul>
+      {% for note in notes %}
+        <li>{{ note.text }} <small>{{ note.created_at|date:"d.m.Y H:i" }}</small></li>
+      {% empty %}
+        <li>Поки що немає записів.</li>
+      {% endfor %}
+    </ul>
+  </main>
+</body>
+</html>

@@ -1,25 +1,35 @@
 variable "bucket_name" {
-  description = "Globally unique S3 bucket name for Terraform state."
   type        = string
+  description = "Existing lesson-5 Terraform state bucket."
+}
+variable "admin_cidr" {
+  type        = string
+  description = "Your actual public IP /32 for kubectl access; no world-open API."
+  validation {
+    condition     = can(cidrhost(var.admin_cidr, 0)) && endswith(var.admin_cidr, "/32")
+    error_message = "Provide your public IPv4 address with /32."
+  }
 }
 
-module "s3_backend" {
-  source      = "./modules/s3-backend"
-  bucket_name = var.bucket_name
-  table_name  = "terraform-locks"
+data "terraform_remote_state" "lesson5" {
+  backend = "s3"
+  config = {
+    bucket  = var.bucket_name
+    key     = "lesson-5/terraform.tfstate"
+    region  = "eu-north-1"
+    encrypt = true
+  }
 }
 
-module "vpc" {
-  source             = "./modules/vpc"
-  vpc_cidr_block     = "10.0.0.0/16"
-  public_subnets     = ["10.0.1.0/24", "10.0.2.0/24", "10.0.3.0/24"]
-  private_subnets    = ["10.0.4.0/24", "10.0.5.0/24", "10.0.6.0/24"]
-  availability_zones = ["eu-north-1a", "eu-north-1b", "eu-north-1c"]
-  vpc_name           = "lesson-5-vpc"
+module "eks" {
+  source             = "./modules/eks"
+  cluster_name       = "lesson-7-eks"
+  private_subnet_ids = data.terraform_remote_state.lesson5.outputs.private_subnet_ids
+  admin_cidr         = var.admin_cidr
 }
 
 module "ecr" {
   source       = "./modules/ecr"
-  ecr_name     = "lesson-5-ecr"
+  ecr_name     = "lesson-7-django"
   scan_on_push = true
 }

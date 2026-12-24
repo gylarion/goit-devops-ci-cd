@@ -1,0 +1,33 @@
+replicaCount: 2
+image:
+  repository: ""
+  tag: "lesson-7-v1"
+  pullPolicy: IfNotPresent
+service:
+  type: LoadBalancer
+  port: 80
+  sourceRanges: []
+  publicSubnets: ""
+config:
+  POSTGRES_DB: docker_homework
+  POSTGRES_USER: django
+  POSTGRES_HOST: ""
+  POSTGRES_PORT: "5432"
+  DJANGO_DEBUG: "0"
+  DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
+secretName: django-secrets
+postgres:
+  enabled: true
+  image: postgres:16-alpine
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 70
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 384Mi
