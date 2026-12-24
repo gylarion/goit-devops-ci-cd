@@ -45,22 +45,25 @@ spec:
   }
   triggers { pollSCM('H/5 * * * *') }
   parameters {
-    string(name: 'ECR_REPOSITORY', defaultValue: '', description: 'Full lesson-7 ECR repository URL')
-    string(name: 'GITOPS_URL', defaultValue: '', description: 'Separate HTTPS GitOps GitHub repository')
+    string(name: 'ECR_REPOSITORY', defaultValue: '', description: 'ECR URL у eu-north-1 (або GOIT_ECR_REPOSITORY)')
+    string(name: 'GITOPS_URL', defaultValue: '', description: 'HTTPS GitOps URL (або GOIT_GITOPS_URL)')
   }
   stages {
     stage('Checkout') {
       steps {
         checkout scm
         script {
-          if (!(params.ECR_REPOSITORY ==~ /[0-9]{12}\.dkr\.ecr\.eu-north-1\.amazonaws\.com\/[a-z0-9][a-z0-9._\/-]+/)) {
-            error('Set a valid lesson-7 ECR repository URL')
+          // Ручні параметри мають пріоритет; pollSCM використовує налаштовані глобальні URL.
+          def ecrRepository = params.ECR_REPOSITORY?.trim() ?: env.GOIT_ECR_REPOSITORY?.trim() ?: ''
+          def gitopsUrl = params.GITOPS_URL?.trim() ?: env.GOIT_GITOPS_URL?.trim() ?: ''
+          if (!(ecrRepository ==~ /[0-9]{12}\.dkr\.ecr\.eu-north-1\.amazonaws\.com\/[a-z0-9][a-z0-9._\/-]+/)) {
+            error('Set a valid eu-north-1 ECR_REPOSITORY or GOIT_ECR_REPOSITORY')
           }
-          if (!(params.GITOPS_URL ==~ /https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\.git/)) {
-            error('Set the separate HTTPS GitHub GitOps repository URL')
+          if (!(gitopsUrl ==~ /https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\.git/)) {
+            error('Set a valid GitOps GITOPS_URL or GOIT_GITOPS_URL (HTTPS .git)')
           }
-          env.ECR_REPOSITORY = params.ECR_REPOSITORY
-          env.GITOPS_URL = params.GITOPS_URL
+          env.ECR_REPOSITORY = ecrRepository
+          env.GITOPS_URL = gitopsUrl
           env.IMAGE_TAG = sh(script: 'git rev-parse --short=12 HEAD', returnStdout: true).trim() + '-' + env.BUILD_NUMBER
         }
       }
