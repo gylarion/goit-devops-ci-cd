@@ -1,12 +1,15 @@
-output "cluster_name" {
-  value = data.aws_eks_cluster.current.name
+output "endpoint" {
+  value = module.rds.endpoint
 }
-output "ecr_repository_url" {
-  value = local.ecr_url
+output "port" {
+  value = module.rds.port
 }
-output "jenkins_access" {
-  value = module.jenkins.access
+output "database_name" {
+  value = module.rds.database_name
 }
-output "argocd_access" {
-  value = module.argo_cd.access
+output "master_secret_arn" {
+  value = module.rds.master_secret_arn
+}
+output "database_type" {
+  value = module.rds.database_type
 }
