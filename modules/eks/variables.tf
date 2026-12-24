@@ -1,9 +1,9 @@
 variable "cluster_name" {
   type = string
 }
-variable "oidc_issuer" {
-  type = string
+variable "private_subnet_ids" {
+  type = list(string)
 }
-variable "ecr_arn" {
+variable "admin_cidr" {
   type = string
 }

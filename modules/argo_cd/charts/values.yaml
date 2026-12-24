@@ -5,4 +5,4 @@ application:
   name: django
   targetRevision: main
   path: charts/django-app
-  namespace: lesson-8-9
+  namespace: final-devops

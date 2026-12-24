@@ -18,8 +18,8 @@ data "aws_rds_engine_version" "selected" {
   default_only = var.engine_version == null
 }
 data "aws_subnet" "selected" {
-  for_each = toset(var.subnet_ids)
-  id       = each.value
+  count = length(var.subnet_ids)
+  id    = var.subnet_ids[count.index]
 }
 locals {
   azs = sort(distinct([for s in data.aws_subnet.selected : s.availability_zone]))
@@ -40,9 +40,9 @@ resource "aws_security_group" "db" {
   vpc_id      = var.vpc_id
 }
 resource "aws_vpc_security_group_ingress_rule" "client" {
-  for_each                     = var.allowed_security_group_ids
+  count                        = length(var.allowed_security_group_ids)
   security_group_id            = aws_security_group.db.id
-  referenced_security_group_id = each.value
+  referenced_security_group_id = var.allowed_security_group_ids[count.index]
   from_port                    = local.port
   to_port                      = local.port
   ip_protocol                  = "tcp"

@@ -1,0 +1,5 @@
+bucket_name = "YOUR-UNIQUE-FINAL-PROJECT-STATE-BUCKET"
+jenkins_chart_version = "5.15.23"
+argocd_chart_version = "10.20.13"
+monitoring_chart_version = "96.9.4"
+gitops_repo_url = "https://github.com/YOUR-ACCOUNT/YOUR-GITOPS-REPO.git"

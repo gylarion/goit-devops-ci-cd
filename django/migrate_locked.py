@@ -11,6 +11,7 @@ for attempt in range(60):
             dbname=os.environ["POSTGRES_DB"], user=os.environ["POSTGRES_USER"],
             password=os.environ["POSTGRES_PASSWORD"], host=os.environ["POSTGRES_HOST"],
             port=os.environ["POSTGRES_PORT"], connect_timeout=3, autocommit=True,
+            **{key: os.environ[env] for key, env in (("sslmode", "POSTGRES_SSLMODE"), ("sslrootcert", "POSTGRES_SSLROOTCERT")) if os.environ.get(env)},
         )
         break
     except psycopg.OperationalError:

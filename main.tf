@@ -1,71 +1,50 @@
-variable "bucket_name" {
+variable "admin_cidr" {
   type        = string
-  description = "Existing state bucket from lesson-5"
+  description = "Public IPv4 /32 for EKS API access."
+  validation {
+    condition     = can(cidrhost(var.admin_cidr, 0)) && endswith(var.admin_cidr, "/32")
+    error_message = "Use an individual public IPv4 address with /32."
+  }
 }
 variable "use_aurora" {
   type    = bool
   default = false
 }
-variable "engine" {
-  type    = string
-  default = "postgres"
-}
-variable "engine_version" {
-  type    = string
-  default = null
-}
-variable "instance_class" {
-  type    = string
-  default = null
-}
-variable "multi_az" {
-  type    = bool
-  default = false
-}
-variable "name" {
-  type    = string
-  default = "lesson-db-module"
-}
-variable "deletion_protection" {
+variable "db_deletion_protection" {
   type    = bool
   default = true
 }
-variable "skip_final_snapshot" {
+variable "db_skip_final_snapshot" {
   type    = bool
   default = false
 }
-data "terraform_remote_state" "lesson5" {
-  backend = "s3"
-  config = {
-    bucket  = var.bucket_name
-    key     = "lesson-5/terraform.tfstate"
-    region  = "eu-north-1"
-    encrypt = true
-  }
+module "vpc" {
+  source             = "./modules/vpc"
+  vpc_cidr_block     = "10.10.0.0/16"
+  public_subnets     = ["10.10.1.0/24", "10.10.2.0/24", "10.10.3.0/24"]
+  private_subnets    = ["10.10.4.0/24", "10.10.5.0/24", "10.10.6.0/24"]
+  availability_zones = ["eu-north-1a", "eu-north-1b", "eu-north-1c"]
+  vpc_name           = "final-devops-vpc"
 }
-data "terraform_remote_state" "lesson7" {
-  backend = "s3"
-  config = {
-    bucket  = var.bucket_name
-    key     = "lesson-7/terraform.tfstate"
-    region  = "eu-north-1"
-    encrypt = true
-  }
+module "ecr" {
+  source       = "./modules/ecr"
+  ecr_name     = "final-devops-django"
+  scan_on_push = true
 }
-data "aws_eks_cluster" "current" {
-  name = data.terraform_remote_state.lesson7.outputs.cluster_name
+module "eks" {
+  source             = "./modules/eks"
+  cluster_name       = "final-devops-eks"
+  private_subnet_ids = module.vpc.private_subnet_ids
+  admin_cidr         = var.admin_cidr
 }
 module "rds" {
   source                     = "./modules/rds"
-  name                       = var.name
+  name                       = "final-devops-db"
+  vpc_id                     = module.vpc.vpc_id
+  subnet_ids                 = module.vpc.private_subnet_ids
+  allowed_security_group_ids = [module.eks.cluster_security_group_id]
   use_aurora                 = var.use_aurora
-  engine                     = var.engine
-  engine_version             = var.engine_version
-  instance_class             = var.instance_class
-  multi_az                   = var.multi_az
-  deletion_protection        = var.deletion_protection
-  skip_final_snapshot        = var.skip_final_snapshot
-  vpc_id                     = data.terraform_remote_state.lesson5.outputs.vpc_id
-  subnet_ids                 = data.terraform_remote_state.lesson5.outputs.private_subnet_ids
-  allowed_security_group_ids = [data.aws_eks_cluster.current.vpc_config[0].cluster_security_group_id]
+  engine                     = "postgres"
+  deletion_protection        = var.db_deletion_protection
+  skip_final_snapshot        = var.db_skip_final_snapshot
 }

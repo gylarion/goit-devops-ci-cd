@@ -48,7 +48,7 @@ variable "subnet_ids" {
   }
 }
 variable "allowed_security_group_ids" {
-  type        = set(string)
+  type        = list(string)
   description = "Only these existing SGs can connect to DB. No public CIDR ingress."
   validation {
     condition     = length(var.allowed_security_group_ids) > 0

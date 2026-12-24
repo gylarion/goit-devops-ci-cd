@@ -1,0 +1,45 @@
+grafana:
+  fullnameOverride: grafana
+  sidecar:
+    dashboards:
+      enabled: true
+    datasources:
+      defaultDatasourceEnabled: true
+      uid: prometheus
+  service:
+    type: ClusterIP
+  persistence:
+    enabled: true
+    storageClassName: lesson-8-9-gp3
+    size: 2Gi
+prometheus:
+  service:
+    type: ClusterIP
+  prometheusSpec:
+    retention: 3d
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: lesson-8-9-gp3
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 8Gi
+    resources:
+      requests:
+        cpu: 150m
+        memory: 512Mi
+      limits:
+        cpu: "1"
+        memory: 2Gi
+alertmanager:
+  enabled: false
+# Кінцеві точки керованої EKS control plane недоступні для прямого збору метрик.
+kubeEtcd:
+  enabled: false
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeProxy:
+  enabled: false

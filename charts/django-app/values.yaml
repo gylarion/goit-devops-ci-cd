@@ -4,20 +4,22 @@ image:
   tag: "lesson-7-v1"
   pullPolicy: IfNotPresent
 service:
-  type: LoadBalancer
+  type: ClusterIP
   port: 80
   sourceRanges: []
   publicSubnets: ""
 config:
   POSTGRES_DB: docker_homework
-  POSTGRES_USER: django
+  POSTGRES_USER: django_app
   POSTGRES_HOST: ""
   POSTGRES_PORT: "5432"
+  POSTGRES_SSLMODE: verify-full
+  POSTGRES_SSLROOTCERT: /etc/ssl/certs/rds-global-bundle.pem
   DJANGO_DEBUG: "0"
   DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
 secretName: django-secrets
 postgres:
-  enabled: true
+  enabled: false
   image: postgres:16-alpine
 autoscaling:
   enabled: true

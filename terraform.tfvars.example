@@ -1,6 +1,4 @@
-bucket_name = "YOUR-EXISTING-LESSON-5-BUCKET"
+admin_cidr = "YOUR-PUBLIC-IP/32"
 use_aurora = false
-engine = "postgres"
-multi_az = false
-deletion_protection = true
-skip_final_snapshot = false
+db_deletion_protection = true
+db_skip_final_snapshot = false
