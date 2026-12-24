@@ -20,6 +20,16 @@ variable "use_aurora" {
   type    = bool
   default = false
 }
+variable "db_instance_class" {
+  description = "Standalone PostgreSQL RDS class for the final demo; Free-plan compatible default."
+  type        = string
+  default     = "db.t4g.micro"
+}
+variable "db_engine_version" {
+  description = "Standalone PostgreSQL engine version verified orderable in eu-north-1."
+  type        = string
+  default     = "17.12"
+}
 variable "db_deletion_protection" {
   type    = bool
   default = true
@@ -56,6 +66,8 @@ module "rds" {
   allowed_security_group_ids = [module.eks.cluster_security_group_id]
   use_aurora                 = var.use_aurora
   engine                     = "postgres"
+  instance_class             = var.use_aurora ? null : var.db_instance_class
+  engine_version             = var.use_aurora ? null : var.db_engine_version
   deletion_protection        = var.db_deletion_protection
   skip_final_snapshot        = var.db_skip_final_snapshot
 }
