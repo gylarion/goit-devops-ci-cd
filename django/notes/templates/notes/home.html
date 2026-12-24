@@ -10,7 +10,7 @@
 <body>
   <main>
     <h1>Нотатки</h1>
-    <p>Збережені в PostgreSQL. Запити проходять через Nginx до Django.</p>
+    <p>Збережені в PostgreSQL. Запити обробляє Django.</p>
     <form method="post">
       {% csrf_token %}
       {{ form.as_p }}
